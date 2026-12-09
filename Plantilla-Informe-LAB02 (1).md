@@ -74,8 +74,10 @@ urgentes.*
 
 | Comando | Qué esperamos | Qué ha salido (lo importante) | Qué deducimos | Captura |
 |---|---|---|---|---|
-| [ ] | [ ] | [ ] | [ ] | [n.º] |
-| [ ] | [ ] | [ ] | [ ] | [n.º] |
+| [proxychains whois zonetransfer.me  ] | [información de registro  ] | [información del registro,  ] | [deducimos registrador:mESH Digital Limited
+,fecha creación 2011/12/27 (15:34), actualización 2026/08/11(18:57), fecha expiracion 2028-12-27 (15:34) nsztm1.digi.ninja nsztm2.digi.ninja son los nombres de los servidores
+ ] | [n.º 5] |
+| [dig  @172.30.2.53 drupalia.lab MX drupalia.lab NS drupalia.lab TXT drupalia.lab A +noall +answer , dig @172.30.2.53 _sip._tcp.drupalia.lab SRV] | [obtener los resgitros de drupalia ] | [los registros ] | [ ] | [n.º 6 y 7] |
 
 > **Ejemplo de fila bien rellenada:**
 >
