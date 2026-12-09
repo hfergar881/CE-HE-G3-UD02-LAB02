@@ -89,31 +89,33 @@ urgentes.*
 
 | Servidor | Comando | Resultado (¿transfiere? ¿cuántos registros?) | Captura |
 |---|---|---|---|
-| `zonetransfer.me` | [ ] | [ ] | [n.º] |
-| `ns2` · `172.30.2.54` | [ ] | [ ] | [n.º] |
-| `ns1` · `172.30.2.53` | [ ] | [ ] | [n.º] |
-| Otras zonas pedidas | [ ] | [ ] | [n.º] |
+| `zonetransfer.me` | [ dig zonetransfer.me NS +short ] | [Nos da el nombre de los servidores ] | [n.º] |
+| `ns2` · `172.30.2.54` | [ dig @172.30.2.54 drupalia.lab AXFR ] | [ Nos debería dar los registros del servidor, pero como en nuestra práctica usamos el ns1 como principal, nos da un error, debe estar caído el servidor para que nos de los registros del servidor  ] | [n.º] |
+| `ns1` · `172.30.2.53` | [ dig @172.30.2.53 drupalia.lab AXFR ] | [ Nos da los registros que tiene el servidor ns1 que es el activo en este momento] | [n.º] |
+| Otras zonas pedidas | [dig @172.30.2.53 corp.drupalia.lab AXFR] | [ Es una delegación de una subzona que apunta a ns1] | []
+||[dig @172.30.2.53 2.30.172.in-addr.arpa AXFR] | [Subzona que apuntan a ns1] | []
+||[dig @172.30.2.53 0.20.10.in-addr.arpa AXFR ] | [Subzona que apuntan a ns1, este falla debido a que debería apuntar a un email pero falla  ] | [n.º] |
 
-**¿Por qué un servidor transfiere y el otro no?** [ ]
+**¿Por qué un servidor transfiere y el otro no?** [ Esto es debido a que un servidor es el que se encarga de trabajar directamente mientras que el otro está de resguardo ]
 
 ### 3.4. Sin transferencia: fuerza bruta e inversa contra `ns2` (fase D)
 
 | Técnica | Comando | N.º de nombres | Nombres que **solo** encontró esta técnica |
 |---|---|---|---|
-| Fuerza bruta (diccionario de [__] palabras) | [ ] | [ ] | [ ] |
-| Resolución inversa (`172.30.2.0/24`) | [ ] | [ ] | [ ] |
+| Fuerza bruta (diccionario de [20] palabras) | [ dnsrecon -d drupalia.lab -D diccionario.txt -t brt -n 172.30.2.54 ] | [ 11 ] | [ Encuentra resultados como dev, intranet y autodiscover ] |
+| Resolución inversa (`172.30.2.0/24`) | [dnsrecon -d drupalia.lab -r 172.30.2.0/24 -t rvl -n 172.30.2.54  ] | [ 8 ] | [ Encuentra únicamente legacy-crm ] |
 | Transferencia (referencia) | — | [ ] | [ ] |
 
-**Conclusión de la comparación:** [ ]
+**Conclusión de la comparación:** [ A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que no encontraríamos de normal debido a usar un diccionario con distintas posibilidades, mientras que la resolución inversa nos dará resultados básicos o antiguos]
 
 ### 3.5. El rastro que hemos dejado (fase E)
 
 | Técnica | ¿Deja huella en los servidores del cliente? | Línea de log que lo demuestra (si la hay) | Nivel (pasivo / semipasivo / activo) |
 |---|---|---|---|
-| whois | [ ] | [ ] | [ ] |
-| AXFR a `ns1` | [ ] | [ ] | [ ] |
-| AXFR rechazada en `ns2` | [ ] | [ ] | [ ] |
-| Fuerza bruta | [ ] | [ ] | [ ] |
+| whois | [No ] | [- ] | [Pasivo ] |
+| AXFR a `ns1` | [Si ] | [Si, saldrá con líneas Client transfer started ] | [Activo ] |
+| AXFR rechazada en `ns2` | [Si] | [Si, saldrá rechazado con líneas Client transfer denied  ] | [Activo ] |
+| Fuerza bruta | [Si ] | [En los logs saldrá en las líneas con NXDOMAIN ] | [Activo ] |
 
 ---
 
