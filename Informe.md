@@ -137,11 +137,13 @@ A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que 
 
 | Fichero | Tipo real (`file`) | Metadatos relevantes | ¿Qué revela sobre la empresa? | Captura |
 |---|---|---|---|---|
-| `memoria-anual-2025.pdf` | [ ] | [ ] | [ ] | [n.º] |
-| `procedimiento-teletrabajo.docx` | [ ] | [ ] | [ ] | [n.º] |
-| `foto-oficina.jpg` | [ ] | [ ] | [ ] | [n.º] |
+| `memoria-anual-2025.pdf` | [ pdf] | [El autor es J Morales se escribió usando Word 2013] | [ Nos da la versión del programa que usa la empresa ] | [20-21] |
+| `procedimiento-teletrabajo.docx` | [ Es un docx segun file pero en realidad es un zip] | [ El creador es lortega, fue modificado por admin usa la versión 15 de office, nos da la dirección de la plantilla del documento ] | [ Nos revela infomación sobre los usuarios y sobre los directorios ] | [20-21] |
+| `foto-oficina.jpg` | [ jpeg ] | [ Coordenadas sobre ubicación, nombre, dirección, marca y modelo de la cámara, software de edición, persona que hizo la foto ] | [ Revela software y ubicación aproximada de la empresas ] | [20-21] |
 
-**¿Algún metadato confirma un activo que ya teníais del DNS? ¿Cuál?** [ ]
+**¿Algún metadato confirma un activo que ya teníais del DNS? ¿Cuál?** [
+
+ ]
 
 ---
 
@@ -168,9 +170,12 @@ habéis visto si `drupalia.lab` fuera real.*
 
 | Persona | Cargo | Correo (visto o deducido) | Usuario interno | Fuente |
 |---|---|---|---|---|
-| [ ] | [ ] | [ ] | [ ] | [ ] |
+| [ Juan Morales Diaz ] | [Director técnico ] | [jmorales@drupalia.lab ] | [jmorales ] | [equipo.html ] |
+| [ Lucia Ortega Ruiz] | [Responsable de sistemas ] | [lortega@drupalia.lab ] | [lortega ] | [equipo.html ] |
+| [ Ándres Vidal Peña ] | [Desarrollador Web] | [avidal@drupalia.lab ] | [avidal ] | [equipo.html ] |
+| [ Carmen Saez Lora] | [Administración y recursos humanos] | [csaez@drupalia.lab ] | [csaez ] | [equipo.html ] |
 
-**Patrón de correo deducido:** [ ] · **¿En qué os basáis?** [ ]
+**Patrón de correo deducido:** [Inicial del nombre + primer apellido + @drupalia.lab ] · **¿En qué os basáis?** [ Repetición del resto de usuarios]
 
 ### 7.2. Filtraciones
 
