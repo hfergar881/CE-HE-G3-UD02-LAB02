@@ -95,7 +95,9 @@ UDP (no establece conexión previa anttes de enviar datos por lo que proxychains
 Esto es debido a que un servidor es el que se encarga de trabajar directamente mientras que el otro está de resguardo
 
 ### 3.4. Sin transferencia: fuerza bruta e inversa contra `ns2` (fase D)  
+
 > Evidencias en capturas 13 y 14
+
 | Técnica | Comando | N.º de nombres | Nombres que **solo** encontró esta técnica |
 |---|---|---|---|
 | Fuerza bruta (diccionario de 20 palabras) | dnsrecon -d drupalia.lab -D diccionario.txt -t brt -n 172.30.2.54 | 11 | Encuentra resultados como dev, intranet y autodiscover |
@@ -106,7 +108,9 @@ Esto es debido a que un servidor es el que se encarga de trabajar directamente m
 A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que no encontraríamos de normal debido a usar un diccionario con distintas posibilidades, mientras que la resolución inversa nos dará resultados básicos o antiguos
 
 ### 3.5. El rastro que hemos dejado (fase E)  
+
 > Comprobación en captura 15
+
 | Técnica | ¿Deja huella en los servidores del cliente? | Línea de log que lo demuestra (si la hay) | Nivel (pasivo / semipasivo / activo) |
 |---|---|---|---|
 | whois | No | - | Pasivo |
