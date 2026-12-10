@@ -119,15 +119,17 @@ A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que 
 > **Pregunta de ayuda para la IA:** «¿Qué es la cabecera `Host` de HTTP y cómo la usa un servidor
 > con varios sitios virtuales?»
 
+
+
 | Comando o acción | Qué esperamos | Qué ha salido (lo importante) | Captura |
 |---|---|---|---|
-| [descarga del sitio] | [ ] | [ ] | [n.º] |
-| [búsqueda de comentarios y metadatos HTML] | [ ] | [ ] | [n.º] |
-| [`robots.txt` y cada ruta listada, con su código HTTP] | [ ] | [ ] | [n.º] |
-| [sitios virtuales descubiertos en el DNS] | [ ] | [ ] | [n.º] |
+| [descarga del sitio, wget ] | [ Esperamos descargar una copia espejo del sitio ] | [Hemos obtenido un archivo index.html ] | [16] |
+| [búsqueda de comentarios y metadatos HTML, cat] | [Esperamos encontrar información oculta en comentarios ] | [ Hemos encontrado un comentario que indica la existencia del dominio dev.drupalia.lab ] | [17, en la 18 enncontramos el directorio con un archivo privado] |
+| [`robots.txt` y cada ruta listada, con su código HTTP, wget /robots.txt && cat robots.txt] | [Obtener el archivo robots.txt ] | [Hemos obtenido la dirección /privado, /copias /admin, copias da error 403, admin 404 y el único accesible es privado ] | [18] |
+| [sitios virtuales descubiertos en el DNS] | [ Esperamos obtener direcciones de sitios virtuales relacionados con drupalia.lab  ] | [ Hemos encontrado dev.drupalia.lab y vpn.drupalia.lab ] | [19] |
 
-**Tecnología y versión identificadas:** [ ] · **¿Dónde?** [ ]
-**¿Por qué `robots.txt` no protege nada?** [ ]
+**Tecnología y versión identificadas:** [ Drupal 7 ] · **¿Dónde?** [ Cabecera del archivo html ]
+**¿Por qué `robots.txt` no protege nada?** [ El archivo robots.txt no es una norma o sistema que proteja al servidor de ataques, es un acuerdo voluntario con el sistema para que este no indexe las subcarpetas sensibles de un servidor ]
 
 ---
 
@@ -150,13 +152,13 @@ habéis visto si `drupalia.lab` fuera real.*
 
 | # | Consulta (Google o Shodan) | Qué buscaría | ¿Qué hallazgo vuestro habría encontrado? |
 |---|---|---|---|
-| 1 | [ ] | [ ] | [ ] |
-| 2 | [ ] | [ ] | [ ] |
-| 3 | [ ] | [ ] | [ ] |
-| 4 | [ ] | [ ] | [ ] |
-| 5 | [ ] | [ ] | [ ] |
-| S1 | [Shodan] | [ ] | [ ] |
-| S2 | [Shodan] | [ ] | [ ] |
+| 1 | [ site: drupalia.lab insite:"drupal" ] | [ Nos encontraría información relacionada con drupal dentro de las páginas indexadas ] | [ Nos habría encontrado información de las t6ecnologías utilizadas en el servidor  ] |
+| 2 | [ site: drupalia.lab ext:sql OR ext:bak OR ext:zip] | [ Nos buscaría archivos con extensión mysql o copias de seguridad expuestos a la red ] | [ No nos habría ayudado, ya que los únicos archivos que hemos encontrado tenían extensión txt ] |
+| 3 | [ site: drupalia.lab inurl:/user/login] | [ Nos debería encontrar páginas de inicio de sesión indexadas ] | [ No nos habría ayudado a encontrar nada debido a que la página no tiene inicio de sesión ] |
+| 4 | [ site: drupalia.lab inurl:CHANGELOG.txt OR inurl:README.txt] | [ Nos debería encontrar archivos por defecto de tecnologías que usa el sistema ] | [ Nos habría ayudado a identificar Drupal  ] |
+| 5 | [ site: drupalia.lab inurl:/users/ OR inurl:/sites/all/modules/] | [ Nos debería encontrar si está indexado la carpeta de usuarios o los módulos que usa el sistema ] | [ Nos debería encontrar el módulo de Drupal ] |
+| S1 | [Shodan hostname: drupalia.lab] | [ Nos encontraría información acerca de la ubicación y puertos diponibles] | [ Nos hubiese servido para encontrar los sitios virtuales y recger información de manera sencilla ] |
+| S2 | [Shodan hostname: drupalia.lab http.component:"Drupal"] | [ Nos encuentra todos los activos del servidor que usan drupal ] | [ Nos hubiese servido para encontrar las tecnologías que usa el servidor además de recolectar información ] |
 
 ---
 
