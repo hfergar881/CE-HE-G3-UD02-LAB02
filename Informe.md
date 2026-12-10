@@ -1,12 +1,6 @@
-# Plantilla del informe · Laboratorio UD02 (LAB02 · Footprinting de *Drupalia, S. L.*)
+# Laboratorio UD02 (LAB02 · Footprinting de *Drupalia, S. L.*)
 
 **Módulo 5025 · Curso de Especialización en Ciberseguridad**
-
-> **Cómo usarla.** El documentalista la rellena **durante las dos sesiones**, a medida que el equipo
-> avanza. Sustituid lo que va entre `[corchetes]`. La estructura sigue la del informe de
-> footprinting que propone el libro (actividad 2.15): objetivo, información de dominio, web,
-> archivos, buscadores, personas y filtraciones, y conclusiones. Un informe por equipo, entregado
-> en Moodle.
 
 ```mermaid
 flowchart LR
