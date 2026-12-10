@@ -75,27 +75,27 @@ UDP (no establece conexión previa anttes de enviar datos por lo que proxychains
 
 | Comando | Qué esperamos | Qué ha salido (lo importante) | Qué deducimos | Captura |
 |---|---|---|---|---|
-| whois zonetransfer.me | Obtener la información de registro de zonetransfer.me | La mayoría de la información está oculta (REDACTED) pero podemos ver algunos datos. | Registrador: Mesh Digital Limited, fecha de creación: 2011/12/27 (15:34), de actualización: 2026/08/11(18:57), de fecha expiración: 2028-12-27 (15:34) y los servidores: nsztm1.digi.ninja y nsztm2.digi.ninja | n.º 5 |
-| dig  @172.30.2.53 drupalia.lab MX drupalia.lab NS drupalia.lab TXT drupalia.lab A +noall +answer  | Obtener los resgitros de drupalia.lab | Los registros | [ ] | n.º 6 y 7 |
-| dig @172.30.2.53 _sip._tcp.drupalia.lab SRV | [ ] | [ ] | [ ] | n.º 8 |
-| dig @172.30.2.53 _dmarc.drupalia.lab TXT | [ ] | [ ] | [ ] | n.º 9 |
+| whois zonetransfer.me | Obtener la información de registro de zonetransfer.me | La mayoría de la información está oculta (REDACTED) pero podemos ver algunos datos. | Registrador: Mesh Digital Limited, fecha de creación: 2011/12/27 (15:34), de actualización: 2026/08/11(18:57), de expiración: 2028-12-27 (15:34) y los servidores: nsztm1.digi.ninja y nsztm2.digi.ninja | n.º 5 |
+| dig  @172.30.2.53 drupalia.lab MX drupalia.lab NS drupalia.lab TXT drupalia.lab A +noall +answer | Obtener distintos registros de drupalia.lab | Espacios de nombre ns1 y ns2, IPs de los espacios, direcciones de correo "mail" con prioridad 10 y "mx-backup" con prioridad 20 y sus IPs; y texto libre | Encontramos 2 servicios de nombre abiertos con los que podemos probar | n.º 6 y 7 |
+| dig @172.30.2.53 _sip._tcp.drupalia.lab SRV | Obtener registros SRV de _sip._tcp.drupalia.lab | Vemos que hay un servicio "voip" corriendo en el puerto 5060 | Se ha desplegado un protocolo SIP, protocolo de telefonía IP | n.º 8 |
+| dig @172.30.2.53 _dmarc.drupalia.lab TXT | Registro de textos simples en _dmarc.drupalia.lab | Nota de texto con un atributo "mailto" | Correo de soporte/seguridad de la empresa "it-seguridad@drupalia.lab" | n.º 9 |
 
 ### 3.3. Transferencia de zona (fase C)
 
 | Servidor | Comando | Resultado (¿transfiere? ¿cuántos registros?) | Captura |
 |---|---|---|---|
-| `zonetransfer.me` | dig @nsztm1.digi.ninja zonetransfer.me AXFR | [ ] | n.º 10 |
-| `ns2` · `172.30.2.54` | dig @172.30.2.54 drupalia.lab AXFR | Nos debería dar los registros del servidor, pero como en nuestra práctica usamos el ns1 como principal, nos da un error, debe estar caído el servidor para que nos de los registros del servidor | n.º 11 |
-| `ns1` · `172.30.2.53` | dig @172.30.2.53 drupalia.lab AXFR | Nos da los registros que tiene el servidor ns1 que es el activo en este momento | n.º 11 |
-| Otras zonas pedidas | dig @172.30.2.53 corp.drupalia.lab AXFR | Es una delegación de una subzona que apunta a ns1 | n.º 12 |
-| | dig @172.30.2.53 2.30.172.in-addr.arpa AXFR | Subzona que apuntan a ns1 | n.º 12 |
-| | dig @172.30.2.53 0.20.10.in-addr.arpa AXFR | Subzona que apuntan a ns1, debería apuntar a un email pero falla  | n.º 12 |
+| `zonetransfer.me` | dig @nsztm1.digi.ninja zonetransfer.me AXFR | Sí transfiere. Obtenemos más de 26 registros de múltiples tipos | n.º 10 |
+| `ns2` · `172.30.2.54` | dig @172.30.2.54 drupalia.lab AXFR | No transfiere. Nos debería dar los registros del servidor, pero como en nuestra práctica usamos el ns1 como principal, nos da un error, debe estar caído el servidor para que nos de los registros del servidor | n.º 11 |
+| `ns1` · `172.30.2.53` | dig @172.30.2.53 drupalia.lab AXFR | Sí transfiere. Nos da los 23 registros que tiene el servidor ns1, que es el activo en este momento | n.º 11 |
+| Otras zonas pedidas | dig @172.30.2.53 corp.drupalia.lab AXFR | Sí transfiere. Obtenemos 9 registros. Es una delegación de una subzona que apunta a ns1 | n.º 12 |
+| | dig @172.30.2.53 2.30.172.in-addr.arpa AXFR | Sí transfiere. Obtenemos 12 registros. Es una subzona que apunta a ns1 | n.º 12 |
+| | dig @172.30.2.53 0.20.10.in-addr.arpa AXFR | No transfiere. Es una subzona que debería apuntar a una dirección de correo. | |
 
 **¿Por qué un servidor transfiere y el otro no?**  
 Esto es debido a que un servidor es el que se encarga de trabajar directamente mientras que el otro está de resguardo
 
-### 3.4. Sin transferencia: fuerza bruta e inversa contra `ns2` (fase D)
-
+### 3.4. Sin transferencia: fuerza bruta e inversa contra `ns2` (fase D)  
+> Evidencias en capturas 13 y 14
 | Técnica | Comando | N.º de nombres | Nombres que **solo** encontró esta técnica |
 |---|---|---|---|
 | Fuerza bruta (diccionario de 20 palabras) | dnsrecon -d drupalia.lab -D diccionario.txt -t brt -n 172.30.2.54 | 11 | Encuentra resultados como dev, intranet y autodiscover |
@@ -105,8 +105,8 @@ Esto es debido a que un servidor es el que se encarga de trabajar directamente m
 **Conclusión de la comparación:**  
 A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que no encontraríamos de normal debido a usar un diccionario con distintas posibilidades, mientras que la resolución inversa nos dará resultados básicos o antiguos
 
-### 3.5. El rastro que hemos dejado (fase E)
-
+### 3.5. El rastro que hemos dejado (fase E)  
+> Comprobación en captura 15
 | Técnica | ¿Deja huella en los servidores del cliente? | Línea de log que lo demuestra (si la hay) | Nivel (pasivo / semipasivo / activo) |
 |---|---|---|---|
 | whois | No | - | Pasivo |
