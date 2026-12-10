@@ -45,14 +45,14 @@ urgentes.*
 
 | Campo | Valor |
 |---|---|
-| Equipo | [3 ] |
-| Roles Sesión 01 (Operador / Investigador / Documentalista /Revisor) | [Hugo ] / [Alejandro ] / [ Anjela] / [Rubén] |
-| Roles Sesión 02 | [Hugo ] / [Alejandro ] / [ Anjela] /  [Rubén ]|
-| Fechas | [ 3/12/26] y [ ] |
+| Equipo | 3 |
+| Roles Sesión 01 (Operador / Investigador / Documentalista /Revisor) | Hugo / Alejandro / Anjela / Rubén |
+| Roles Sesión 02 | Hugo / Alejandro / Anjela / Rubén |
+| Fechas | 3/12/26 y [ ] |
 | Objetivo | Dominio `drupalia.lab`; servidores `172.30.2.53`, `172.30.2.54` y `172.30.2.80` |
 | Permitido | Consultas DNS, AXFR, fuerza bruta e inversa en `172.30.2.0/24`; descarga y análisis del contenido web; recon-ng contra `drupalia.lab`; AXFR a `zonetransfer.me` |
 | Prohibido | Otras IP o dominios, escaneo de puertos, uso de credenciales encontradas, denegación de servicio |
-| ¿Despliegue correcto (cotejo D1–D4)? | [Sí / No] |
+| ¿Despliegue correcto (cotejo D1–D4)? | Sí |
 
 ---
 
@@ -65,57 +65,54 @@ urgentes.*
 
 | Comprobación | Resultado | Captura |
 |---|---|---|
-| IP pública sin Tor | [192.168.122.245 ] | [n.º 2] |
-| IP pública con Tor + proxychains | [ 23.128.248.169] | [n.º 3 y 4] |
+| IP pública sin Tor | 192.168.122.245 | n.º 2 |
+| IP pública con Tor + proxychains | 23.128.248.169 | n.º 3 y 4 |
 
-**¿Qué tráfico **no** queda protegido por `proxychains` y por qué?** [UDP (no establece conexión previa anttes de enviar datos por lo que proxychains lo ignora) ICMP (como opera en la capa 3 proxychains no puede interceptar los paquetes.Tampoco puede interceptar binarios con su SUIDs activos por motivos de seguridad de Linux y dependiendo de la versión de proxychains tampoco podrá detectar ipv6)  ]
+**¿Qué tráfico **no** queda protegido por `proxychains` y por qué?**  
+UDP (no establece conexión previa anttes de enviar datos por lo que proxychains lo ignora) ICMP (como opera en la capa 3 proxychains no puede interceptar los paquetes.Tampoco puede interceptar binarios con su SUIDs activos por motivos de seguridad de Linux y dependiendo de la versión de proxychains tampoco podrá detectar ipv6).
 
 ### 3.2. whois y registros públicos (fase B)
 
 | Comando | Qué esperamos | Qué ha salido (lo importante) | Qué deducimos | Captura |
 |---|---|---|---|---|
-| [proxychains whois zonetransfer.me  ] | [información de registro  ] | [información del registro,  ] | [deducimos registrador:mESH Digital Limited
-,fecha creación 2011/12/27 (15:34), actualización 2026/08/11(18:57), fecha expiracion 2028-12-27 (15:34) nsztm1.digi.ninja nsztm2.digi.ninja son los nombres de los servidores
- ] | [n.º 5] |
-| [dig  @172.30.2.53 drupalia.lab MX drupalia.lab NS drupalia.lab TXT drupalia.lab A +noall +answer , dig @172.30.2.53 _sip._tcp.drupalia.lab SRV] | [obtener los resgitros de drupalia ] | [los registros ] | [ ] | [n.º 6 y 7] |
-
-> **Ejemplo de fila bien rellenada:**
->
-> | Comando | Qué esperamos | Qué ha salido | Qué deducimos | Captura |
-> |---|---|---|---|---|
-> | `dig +short @172.30.2.53 drupalia.lab mx` | Los servidores de correo y su prioridad | `10 mail`, `20 mx-backup` | Dos servidores de correo propios; `mail` es el principal (menor prioridad = preferido) | 4 |
+| whois zonetransfer.me | Obtener la información de registro de zonetransfer.me | La mayoría de la información está oculta (REDACTED) pero podemos ver algunos datos. | Registrador: Mesh Digital Limited, fecha de creación: 2011/12/27 (15:34), de actualización: 2026/08/11(18:57), de fecha expiración: 2028-12-27 (15:34) y los servidores: nsztm1.digi.ninja y nsztm2.digi.ninja | n.º 5 |
+| dig  @172.30.2.53 drupalia.lab MX drupalia.lab NS drupalia.lab TXT drupalia.lab A +noall +answer  | Obtener los resgitros de drupalia.lab | Los registros | [ ] | n.º 6 y 7 |
+| dig @172.30.2.53 _sip._tcp.drupalia.lab SRV | [ ] | [ ] | [ ] | n.º 8 |
+| dig @172.30.2.53 _dmarc.drupalia.lab TXT | [ ] | [ ] | [ ] | n.º 9 |
 
 ### 3.3. Transferencia de zona (fase C)
 
 | Servidor | Comando | Resultado (¿transfiere? ¿cuántos registros?) | Captura |
 |---|---|---|---|
-| `zonetransfer.me` | [ dig zonetransfer.me NS +short ] | [Nos da el nombre de los servidores ] | [n.º] |
-| `ns2` · `172.30.2.54` | [ dig @172.30.2.54 drupalia.lab AXFR ] | [ Nos debería dar los registros del servidor, pero como en nuestra práctica usamos el ns1 como principal, nos da un error, debe estar caído el servidor para que nos de los registros del servidor  ] | [n.º] |
-| `ns1` · `172.30.2.53` | [ dig @172.30.2.53 drupalia.lab AXFR ] | [ Nos da los registros que tiene el servidor ns1 que es el activo en este momento] | [n.º] |
-| Otras zonas pedidas | [dig @172.30.2.53 corp.drupalia.lab AXFR] | [ Es una delegación de una subzona que apunta a ns1] | []
-||[dig @172.30.2.53 2.30.172.in-addr.arpa AXFR] | [Subzona que apuntan a ns1] | []
-||[dig @172.30.2.53 0.20.10.in-addr.arpa AXFR ] | [Subzona que apuntan a ns1, este falla debido a que debería apuntar a un email pero falla  ] | [n.º] |
+| `zonetransfer.me` | dig @nsztm1.digi.ninja zonetransfer.me AXFR | [ ] | n.º 10 |
+| `ns2` · `172.30.2.54` | dig @172.30.2.54 drupalia.lab AXFR | Nos debería dar los registros del servidor, pero como en nuestra práctica usamos el ns1 como principal, nos da un error, debe estar caído el servidor para que nos de los registros del servidor | n.º 11 |
+| `ns1` · `172.30.2.53` | dig @172.30.2.53 drupalia.lab AXFR | Nos da los registros que tiene el servidor ns1 que es el activo en este momento | n.º 11 |
+| Otras zonas pedidas | dig @172.30.2.53 corp.drupalia.lab AXFR | Es una delegación de una subzona que apunta a ns1 | n.º 12 |
+| | dig @172.30.2.53 2.30.172.in-addr.arpa AXFR | Subzona que apuntan a ns1 | n.º 12 |
+| | dig @172.30.2.53 0.20.10.in-addr.arpa AXFR | Subzona que apuntan a ns1, debería apuntar a un email pero falla  | n.º 12 |
 
-**¿Por qué un servidor transfiere y el otro no?** [ Esto es debido a que un servidor es el que se encarga de trabajar directamente mientras que el otro está de resguardo ]
+**¿Por qué un servidor transfiere y el otro no?**  
+Esto es debido a que un servidor es el que se encarga de trabajar directamente mientras que el otro está de resguardo
 
 ### 3.4. Sin transferencia: fuerza bruta e inversa contra `ns2` (fase D)
 
 | Técnica | Comando | N.º de nombres | Nombres que **solo** encontró esta técnica |
 |---|---|---|---|
-| Fuerza bruta (diccionario de [20] palabras) | [ dnsrecon -d drupalia.lab -D diccionario.txt -t brt -n 172.30.2.54 ] | [ 11 ] | [ Encuentra resultados como dev, intranet y autodiscover ] |
-| Resolución inversa (`172.30.2.0/24`) | [dnsrecon -d drupalia.lab -r 172.30.2.0/24 -t rvl -n 172.30.2.54  ] | [ 8 ] | [ Encuentra únicamente legacy-crm ] |
+| Fuerza bruta (diccionario de 20 palabras) | dnsrecon -d drupalia.lab -D diccionario.txt -t brt -n 172.30.2.54 | 11 | Encuentra resultados como dev, intranet y autodiscover |
+| Resolución inversa (`172.30.2.0/24`) | dnsrecon -d drupalia.lab -r 172.30.2.0/24 -t rvl -n 172.30.2.54 | 8 | Encuentra únicamente legacy-crm |
 | Transferencia (referencia) | — | [ ] | [ ] |
 
-**Conclusión de la comparación:** [ A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que no encontraríamos de normal debido a usar un diccionario con distintas posibilidades, mientras que la resolución inversa nos dará resultados básicos o antiguos]
+**Conclusión de la comparación:**  
+A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que no encontraríamos de normal debido a usar un diccionario con distintas posibilidades, mientras que la resolución inversa nos dará resultados básicos o antiguos
 
 ### 3.5. El rastro que hemos dejado (fase E)
 
 | Técnica | ¿Deja huella en los servidores del cliente? | Línea de log que lo demuestra (si la hay) | Nivel (pasivo / semipasivo / activo) |
 |---|---|---|---|
-| whois | [No ] | [- ] | [Pasivo ] |
-| AXFR a `ns1` | [Si ] | [Si, saldrá con líneas Client transfer started ] | [Activo ] |
-| AXFR rechazada en `ns2` | [Si] | [Si, saldrá rechazado con líneas Client transfer denied  ] | [Activo ] |
-| Fuerza bruta | [Si ] | [En los logs saldrá en las líneas con NXDOMAIN ] | [Activo ] |
+| whois | No | - | Pasivo |
+| AXFR a `ns1` | Si | Saldrá con líneas Client transfer started | Activo |
+| AXFR rechazada en `ns2` | Si | Saldrá rechazado con líneas Client transfer denied | Activo |
+| Fuerza bruta | Si | En los logs saldrá en las líneas con NXDOMAIN | Activo |
 
 ---
 
