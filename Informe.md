@@ -42,7 +42,7 @@ urgentes.*
 | Equipo | 3 |
 | Roles Sesión 01 (Operador / Investigador / Documentalista /Revisor) | Hugo / Alejandro / Anjela / Rubén |
 | Roles Sesión 02 | Hugo / Alejandro / Anjela / Rubén |
-| Fechas | 3/12/26 y [ ] |
+| Fechas | 3/12/26 y 12/12/26 |
 | Objetivo | Dominio `drupalia.lab`; servidores `172.30.2.53`, `172.30.2.54` y `172.30.2.80` |
 | Permitido | Consultas DNS, AXFR, fuerza bruta e inversa en `172.30.2.0/24`; descarga y análisis del contenido web; recon-ng contra `drupalia.lab`; AXFR a `zonetransfer.me` |
 | Prohibido | Otras IP o dominios, escaneo de puertos, uso de credenciales encontradas, denegación de servicio |
@@ -86,7 +86,7 @@ UDP (no establece conexión previa anttes de enviar datos por lo que proxychains
 | | dig @172.30.2.53 0.20.10.in-addr.arpa AXFR | No transfiere. Es una subzona que debería apuntar a una dirección de correo. | |
 
 **¿Por qué un servidor transfiere y el otro no?**  
-Esto es debido a que un servidor es el que se encarga de trabajar directamente mientras que el otro está de resguardo
+El servidor que permite transferir (ns1) tiene incorrectamente configurado el permiso de transferencia y no lo limita a ninguna IP, por lo que cualquiera puede realizarla. Mientras tanto, ns2 tiene bloqueadas las transferencias a cualquier IP por lo que nadie podría realizarla.
 
 ### 3.4. Sin transferencia: fuerza bruta e inversa contra `ns2` (fase D)  
 
@@ -116,20 +116,17 @@ A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que 
 
 ## 4. Información de la web (Sesión 02, fase F)
 
-> **Pregunta de ayuda para la IA:** «¿Qué es la cabecera `Host` de HTTP y cómo la usa un servidor
-> con varios sitios virtuales?»
-
-
-
 | Comando o acción | Qué esperamos | Qué ha salido (lo importante) | Captura |
 |---|---|---|---|
-| [descarga del sitio, wget ] | [ Esperamos descargar una copia espejo del sitio ] | [Hemos obtenido un archivo index.html ] | [16] |
-| [búsqueda de comentarios y metadatos HTML, cat] | [Esperamos encontrar información oculta en comentarios ] | [ Hemos encontrado un comentario que indica la existencia del dominio dev.drupalia.lab ] | [17, en la 18 enncontramos el directorio con un archivo privado] |
-| [`robots.txt` y cada ruta listada, con su código HTTP, wget /robots.txt && cat robots.txt] | [Obtener el archivo robots.txt ] | [Hemos obtenido la dirección /privado, /copias /admin, copias da error 403, admin 404 y el único accesible es privado ] | [18] |
-| [sitios virtuales descubiertos en el DNS] | [ Esperamos obtener direcciones de sitios virtuales relacionados con drupalia.lab  ] | [ Hemos encontrado dev.drupalia.lab y vpn.drupalia.lab ] | [19] |
+| Descarga del sitio, `wget -r http://www.drupalia.lab/` | Esperamos descargar una copia espejo de los archivos del sitio | Hemos obtenido todas las carpetas y archivos del servidor | n.º 16 |
+| Búsqueda de comentarios y metadatos HTML, `cat index.html` | Esperamos encontrar información oculta en comentarios | Hemos encontrado un comentario que indica la existencia del dominio dev.drupalia.lab; además de una etiqueta de metadatos que indica el uso del generador Drupal versión 7 (vulnerable) | n.º 17 |
+| Inspección de robots.txt; rutas listadas con su código HTTP, `cat robots.txt` | [Obtener el archivo robots.txt ] | [Hemos obtenido la dirección /privado, /copias /admin, copias da error 403, admin 404 y el único accesible es privado ] | n.º 18 |
+| Repetición con sitios virtuales descubiertos en el DNS `wget -r http://dev.drupalia.lab/` y `wget -r http://vpn.drupalia.lab/` | Esperamos descargar copias de los servidores virtuales y analizarlos | Hemos obtenido los archivos de dev.drupalia.lab y vpn.drupalia.lab; 'vpn' era una copia exacta del original, mientras que 'dev' apenas tenía contenido, más allá de una flag. | n.º 19 |
+| Inspección de `equipo.html` (en navegador) | Encontrar información sobre los miembros de la empresa | Nombre, puesto y correo de 4 miembros | n.º 27 |
 
-**Tecnología y versión identificadas:** [ Drupal 7 ] · **¿Dónde?** [ Cabecera del archivo html ]
-**¿Por qué `robots.txt` no protege nada?** [ El archivo robots.txt no es una norma o sistema que proteja al servidor de ataques, es un acuerdo voluntario con el sistema para que este no indexe las subcarpetas sensibles de un servidor ]
+**Tecnología y versión identificadas:** Drupal 7 · **¿Dónde?** Etiqueta `meta` del archivo de la página (index.html).  
+**¿Por qué `robots.txt` no protege nada?**  
+El archivo robots.txt no es una norma o sistema que proteja al servidor de ataques, es un acuerdo voluntario con el sistema para que este no indexe las subcarpetas sensibles de un servidor. Además, el propio hecho de añadir rutas sensibles al archivo puede tener el efecto contrario y darlas a conocer a externos que lo inspeccionen.
 
 ---
 
@@ -137,13 +134,11 @@ A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que 
 
 | Fichero | Tipo real (`file`) | Metadatos relevantes | ¿Qué revela sobre la empresa? | Captura |
 |---|---|---|---|---|
-| `memoria-anual-2025.pdf` | [ pdf] | [El autor es J Morales se escribió usando Word 2013] | [ Nos da la versión del programa que usa la empresa ] | [20-21] |
-| `procedimiento-teletrabajo.docx` | [ Es un docx segun file pero en realidad es un zip] | [ El creador es lortega, fue modificado por admin usa la versión 15 de office, nos da la dirección de la plantilla del documento ] | [ Nos revela infomación sobre los usuarios y sobre los directorios ] | [20-21] |
-| `foto-oficina.jpg` | [ jpeg ] | [ Coordenadas sobre ubicación, nombre, dirección, marca y modelo de la cámara, software de edición, persona que hizo la foto ] | [ Revela software y ubicación aproximada de la empresas ] | [20-21] |
+| `memoria-anual-2025.pdf` | pdf | El autor es jmorales, se escribió usando Word 2013 | Nos da la versión del programa que usa la empresa | n.º 20-21 |
+| `procedimiento-teletrabajo.docx` | Es un docx según file, pero en realidad es un zip | El creador es lortega, fue modificado por `admin.sistemas`, usa la versión 15 de office, nos da la dirección de la plantilla del documento | Nos revela infomación sobre los usuarios y sobre la estructura de directorios, entre otros | n.º 20-21; análisis de contenidos zip en capturas n.º 22-23 |
+| `foto-oficina.jpg` | jpeg | Coordenadas de ubicación, nombre, dirección, marca y modelo de la cámara, software de edición, persona que hizo la foto ] | Revela software y ubicación aproximada de la empresas, además de usuarios | n.º 20-21 |
 
-**¿Algún metadato confirma un activo que ya teníais del DNS? ¿Cuál?** [
-
- ]
+**¿Algún metadato confirma un activo que ya teníais del DNS? ¿Cuál?** [ ]
 
 ---
 
@@ -170,23 +165,21 @@ habéis visto si `drupalia.lab` fuera real.*
 
 | Persona | Cargo | Correo (visto o deducido) | Usuario interno | Fuente |
 |---|---|---|---|---|
-| [ Juan Morales Diaz ] | [Director técnico ] | [jmorales@drupalia.lab ] | [jmorales ] | [equipo.html ] |
-| [ Lucia Ortega Ruiz] | [Responsable de sistemas ] | [lortega@drupalia.lab ] | [lortega ] | [equipo.html ] |
-| [ Ándres Vidal Peña ] | [Desarrollador Web] | [avidal@drupalia.lab ] | [avidal ] | [equipo.html ] |
-| [ Carmen Saez Lora] | [Administración y recursos humanos] | [csaez@drupalia.lab ] | [csaez ] | [equipo.html ] |
+| Juan Morales Diaz | Director técnico | jmorales@drupalia.lab | jmorales | equipo.html |
+| Lucia Ortega Ruiz | Responsable de sistemas | lortega@drupalia.lab | lortega ] | equipo.html |
+| Ándres Vidal Peña | Desarrollador Web | avidal@drupalia.lab | avidal | equipo.html |
+| Carmen Saez Lora | Administración y recursos humanos | csaez@drupalia.lab | csaez | equipo.html |
 
-**Patrón de correo deducido:** [Inicial del nombre + primer apellido + @drupalia.lab ] · **¿En qué os basáis?** [ Repetición del resto de usuarios]
+**Patrón de correo deducido:** Inicial del nombre + primer apellido + @drupalia.lab · **¿En qué os basáis?** Repetición del resto de usuarios
 
 ### 7.2. Filtraciones
 
 | Qué se ha filtrado | Dónde | Cómo lo habéis recuperado (comando) | Captura |
 |---|---|---|---|
-| [ ] | [ ] | [ ] | [n.º] |
+| Credenciales de acceso al servidor y key de la API | Comentario en `config.php`, Archivo recuperado gracias al historial de commits en el directorio `.git` subido accidentalmente al servidor. | `git status` para ver el borrado de varios archivos, `git checkout 2b30` para volver al commit antes del borrado, `cat config.php` para analizar el contenido del archivo php | n.º 24-26 |
 
-> Las credenciales se documentan **enmascaradas** en el resumen (por ejemplo, `Dr0p********`) y
-> completas solo en la evidencia técnica. **No se prueban.**
-
-**¿Por qué el *commit* que «quitó» el secreto no lo eliminó?** [ ]
+**¿Por qué el *commit* que «quitó» el secreto no lo eliminó?**  
+Aunque se elimine del sistema de archivos (acción que habría sido válida si no se hubiese subido el directorio .git), ese archivo seguía presente en el historial de commits de git.
 
 ### 7.3. Automatización con recon-ng (fase I)
 
@@ -204,13 +197,47 @@ Unid todo lo descubierto en las dos sesiones.
 
 | Activo (nombre / ruta / persona) | IP o ubicación | Pública o interna | Qué es | Fuente(s) | Interés para un atacante |
 |---|---|---|---|---|---|
-| [ ] | [ ] | [ ] | [ ] | [ ] | [Alto / Medio / Bajo] |
+| www.drupalia.lab | 172.30.2.80 | Pública | Servidor principal de la empresa | "Público" (dado al inicio del lab) | Media |
+| ns1.drupalia.lab | 172.30.2.53 | Interna | Servidor de nombre de la empresa | Análisis DNS | Alta |
+| ns2.drupalia.lab | 172.30.2.54 | Interna | Servidor de nombre secundario de la empresa | Análisis DNS | Baja, transferencia no permitida |
+| dev.drupalia.lab | 172.30.2.80 | Interna | Servidor virtual alternativo para desarrollo | Análisis DNS, también comentado en varios archivos | Baja, pocos contenidos |
+| vpn.drupalia.lab | 172.30.2.90 | Interna | Servidor virtual alternativo para uso con vpn de empresa | Análisis DNS, también comentado en varios archivos | Media |
+| voip.drupalia.lab | 172.30.2.95 | Interna | Servidor virtual alternativo de la empresa | Análisis DNS | Baja |
+| corp.drupalia.lab | 172.30.2.53 | Interna | Servidor interno de la empresa | Análisis DNS | Media |
+| mail.drupalia.lab | 172.30.2.25 | Pública | Servidor de correo de la empresa | Análisis DNS | Media |
+| mx-backup.drupalia.lab | 172.30.2.26 | Pública | Servidor de correo secundario de la empresa | Análisis DNS | Media |
+| intranet.drupalia.lab | 10.20.0.15 | Interna | Red interna de la empresa | Análisis DNS | Baja |
+| `config.php` | `www.drupalia.lab/config.php` | Interna | Credenciales de acceso al servidor | Descarga de los archivos del servidor | Alta |
+| Juan Morales Díaz |  | Pública | Director técnico | `equipo.html` | Medio |
+| Lucía Ortega Ruiz |  | Pública | Responsable de Sistemas | `equipo.html` | Medio |
+| Andrés Vidal Peña |  | Pública | Desarrollador web | `equipo.html` | Medio |
+| Carmen Sáez Lora |  | Pública | Administración y RR.HH. | `equipo.html` | Medio |
 
 **Cadena de pistas** (cómo un hallazgo os llevó al siguiente):
 
 ```mermaid
 flowchart LR
-    A["[hallazgo]"] --> B["[hallazgo]"] --> C["[hallazgo]"] --> D["[hallazgo]"]
+    A["www.drupalia.lab"] --> H["ns2.drupalia.lab"]
+    A["www.drupalia.lab"] --> B["ns1.drupalia.lab"]
+        B --> C["corp.drupalia.lab"]
+        B --> D["dev.drupalia.lab"]
+        B --> E["vpn.drupalia.lab"]
+        B --> F["mail.drupalia.lab"]
+        B --> G["mx-backup.drupalia.lab"]
+
+    A["www.drupalia.lab"] --> I["index.html"]
+    A["www.drupalia.lab"] --> J["robots.txt"]
+        J["robots.txt"] --> K["www.drupalia.lab/privado"]
+        J["robots.txt"] --> L["www.drupalia.lab/copias"]
+        J["robots.txt"] --> M["www.drupalia.lab/admin"]
+
+    A["www.drupalia.lab"] --> N["www.drupalia.lab/.git"]
+        N["www.drupalia.lab"] --> O["www.drupalia.lab/config.php"]
+            O["www.drupalia.lab/config.php"] --> P["*Credenciales de Acceso al Servidor*"]
+
+    A["www.drupalia.lab"] --> Q["equipo.html"]
+        Q["equipo.html"] --> I["*Información sobre miembros, cargos, correos...*"]
+
 ```
 
 ---
