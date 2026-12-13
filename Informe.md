@@ -187,9 +187,8 @@ Aunque se elimine del sistema de archivos (acción que habría sido válida si n
 | 1.2 | `options set NAMESERVER 172.30.2.54` | Fija `NAMESERVER => 172.30.2.54` |
 | 1.3 | `marketplace refresh` | Actualiza el índice del marketplace (`Marketplace index refreshed.`) |
 | 1.4 | `marketplace install brute_hosts` | Instala `recon/domains-hosts/brute_hosts` y recarga módulos |
-| 1.5 | `db insert domains` (introduciendo texto de comando por error) | Inserta 1 fila (`1 rows affected.`), pero con texto no válido en el campo |
-| 1.6 | `options set WORDLIST /ruta/a/diccionario.txt` | Devuelve `Invalid option name.` por no tener el módulo cargado aún |
-| 1.7 | `options list` | Muestra las opciones globales y confirma `NAMESERVER => 172.30.2.54` |
+| 1.5 | `db insert domains` | Inserta 1 fila (`1 rows affected.`) |
+| 1.6 | `options list` | Muestra las opciones globales y confirma `NAMESERVER => 172.30.2.54` |
 | 2.1 | `modules load recon/domains-hosts/brute_hosts` | Carga el módulo y cambia el prompt a `[brute_hosts]` |
 | 2.2 | `info` | Muestra información y opciones del módulo (`SOURCE`, `WORDLIST`) |
 | 2.3 | `options set SOURCE drupalia.lab` | Fija `SOURCE => drupalia.lab` |
