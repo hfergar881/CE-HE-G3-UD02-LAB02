@@ -96,7 +96,7 @@ El servidor que permite transferir (ns1) tiene incorrectamente configurado el pe
 |---|---|---|---|
 | Fuerza bruta (diccionario de 20 palabras) | dnsrecon -d drupalia.lab -D diccionario.txt -t brt -n 172.30.2.54 | 11 | Encuentra resultados como dev, intranet y autodiscover |
 | Resolución inversa (`172.30.2.0/24`) | dnsrecon -d drupalia.lab -r 172.30.2.0/24 -t rvl -n 172.30.2.54 | 8 | Encuentra únicamente legacy-crm |
-| Transferencia (referencia) | — | [ ] | [ ] |
+| Transferencia (referencia) | — | 10 | Ninguno, todos aparecen también mediante fuerza bruta |
 
 **Conclusión de la comparación:**  
 A la hora de usar fuerza bruta tenemos la capacidad de encontrar servidores que no encontraríamos de normal debido a usar un diccionario con distintas posibilidades, mientras que la resolución inversa nos dará resultados básicos o antiguos
