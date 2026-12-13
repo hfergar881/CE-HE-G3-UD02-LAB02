@@ -183,10 +183,28 @@ Aunque se elimine del sistema de archivos (acción que habría sido válida si n
 
 | Paso | Comando | Resultado |
 |---|---|---|
-| [ ] | [ ] | [ ] |
+| 1.1 | `workspaces create drupalia` | Cambia el prompt al workspace `drupalia` |
+| 1.2 | `options set NAMESERVER 172.30.2.54` | Fija `NAMESERVER => 172.30.2.54` |
+| 1.3 | `marketplace refresh` | Actualiza el índice del marketplace (`Marketplace index refreshed.`) |
+| 1.4 | `marketplace install brute_hosts` | Instala `recon/domains-hosts/brute_hosts` y recarga módulos |
+| 1.5 | `db insert domains` (introduciendo texto de comando por error) | Inserta 1 fila (`1 rows affected.`), pero con texto no válido en el campo |
+| 1.6 | `options set WORDLIST /ruta/a/diccionario.txt` | Devuelve `Invalid option name.` por no tener el módulo cargado aún |
+| 1.7 | `options list` | Muestra las opciones globales y confirma `NAMESERVER => 172.30.2.54` |
+| 2.1 | `modules load recon/domains-hosts/brute_hosts` | Carga el módulo y cambia el prompt a `[brute_hosts]` |
+| 2.2 | `info` | Muestra información y opciones del módulo (`SOURCE`, `WORDLIST`) |
+| 2.3 | `options set SOURCE drupalia.lab` | Fija `SOURCE => drupalia.lab` |
+| 2.4 | `options set WORDLIST /home/kali/Desktop/diccionario.txt` | Fija esa ruta en `WORDLIST` |
+| 2.5 | `run` | Error `[Errno 2] No such file or directory: '/home/kali/Desktop/diccionario.txt'` |
+| 3.1 | `!find /home/kali -maxdepth 4 -iname "*diccionario*" 2>/dev/null` | Localiza `/home/kali/Desktop/diccionario.txt` (y un `.py` en `practica_passwords`) |
+| 3.2 | Siguiente ejecución prevista (bloqueada por caída de la VM) | No pudo ejecutarse porque la máquina explotó/dejó de responder tras localizar el diccionario |
 
 **¿Qué aportó recon-ng frente al trabajo manual? ¿Qué no encontró?** [ ]
-
+* **Qué aporta frente al trabajo manual:**
+  * **Rapidez y automatización:** Prueba decenas o cientos de subdominios de golpe mediante diccionarios, en lugar de consultarlos uno a uno manualmente.
+  * **Orden e informes:** Guarda todos los hosts e IPs en una base de datos dentro del *workspace* y permite generar un informe HTML automático.
+* **Qué no encuentra:**
+  * **Subdominios que no estén en el diccionario:** Si un subdominio tiene un nombre que no aparece en `diccionario.txt`, no lo detecta.
+  * **Rutas web internas ni vulnerabilidades:** Solo descubre nombres de host/subdominios DNS, pero no revisa directorios ocultos de la web (`robots.txt`), metadatos de documentos ni repositorios `.git` expuestos.
 ---
 
 ## 8. Mapa de activos consolidado
