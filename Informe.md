@@ -19,19 +19,17 @@ flowchart LR
 
 ---
 
-## 1. Resumen ejecutivo (rellenar al final)
+## 1. Resumen ejecutivo
 
-*Cinco o seis frases para la dirección de *Drupalia*, sin tecnicismos: qué se ha analizado, qué
-información sensible está al alcance de cualquiera, qué riesgo supone y las tres acciones más
-urgentes.*
+Hemos hallado múltiples vulnerabilidades críticas para la empresa que puede explotar cualquier usuario desde internet y sin conocimiento de los sistemas de la empresa:  
+En los metadatos de múltiples archivos se puede encontrar información de carácter personal y privado tanto de la empresa como de los empleados, siendo esto una considerable violación de la privacidad.  
+Hay archivos recuperables desde el servidor que contienen las credenciales de acceso al mismo, con las cuales un atacante puede obtener control completo sobre él.  
+Cualquier persona puede obtener los registros del servidor de nombre de la empresa sin necesitar permisos, con lo que podrían identificar numerosos activos, tráfico de red, o su estructura interna; entre otros.
 
-[ ]
-
-> **Ejemplo de tono (no de contenido):** «Hemos comprobado qué puede averiguar sobre la empresa
-> cualquier persona desde Internet, sin entrar en ningún sistema. Hemos obtenido el plano de su red
-> interna, los nombres y correos de su personal y una contraseña de su base de datos. Con esta
-> información, un atacante podría preparar un ataque muy dirigido. Recomendamos, en primer lugar,
-> cambiar esa contraseña hoy mismo.»
+Las recomendaciones de seguridad prioritarias para evitar los máximos daños posibles son:  
+1. Cambiar inmediatamente las credenciales de acceso del servidor y otros sistemas delicados; ya que no sabemos si alguien ha podido acceder a ellas antes de este reconocimiento.
+2. Corregir la configuración del servidor de nombre para denegar las transferencias de registros (zona) a externos; indicando solo aquellas de confianza.
+3. Revisar concienzudamente los archivos presentes en el servidor y: borrar información delicada presente en el código; eliminar aquellos archivos que no sean estrictamente necesarios y modificar o encriptar los datos posibles en los archivos que no puedan eliminarse para mostrar la mínima información al exterior.
 
 ---
 
