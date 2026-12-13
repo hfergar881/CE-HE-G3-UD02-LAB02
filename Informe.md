@@ -244,30 +244,18 @@ flowchart LR
 
 ## 9. Hallazgos y recomendaciones
 
-Un hallazgo es **un fallo del cliente**, no lo que habéis hecho vosotros. Una fila por fallo,
-ordenadas de mayor a menor gravedad.
-
 | # | Fallo encontrado | Por qué existe (causa) | Gravedad | Cómo corregirlo | Cómo comprobar que está corregido |
 |---|---|---|---|---|---|
-| 1 | [ ] | [ ] | [Crítica / Alta / Media / Baja] | [ ] | [ ] |
-| 2 | [ ] | [ ] | [ ] | [ ] | [ ] |
-
-> **Ejemplo:**
->
-> | # | Fallo | Causa | Gravedad | Cómo corregirlo | Cómo comprobarlo |
-> |---|---|---|---|---|---|
-> | 3 | El servidor web publica comentarios HTML con nombres de sitios internos y rutas | No se revisa el código antes de pasar a producción | Media | Eliminar comentarios en el proceso de publicación; revisar las plantillas | `curl -s http://www.drupalia.lab \| grep "<!--"` no devuelve nada |
->
-> ❌ Evitad «Mejorar la seguridad del DNS» o «Hemos encontrado una flag».
+| 1 | Transferencia de zona permitida a todas las IPs en `ns1` | Configuración incorrecta del DNS | Grave | Cambiar la configuración en `/etc/named.conf` para permitir la transferencia solo desde las direcciones deseadas: `allow-transfer { *servidores* };` | `dig @172.30.2.53 drupalia.lab AXFR` desde una IP no permitda da error |
+| 2 | Subida del directorio `.git`, con todo el historial de commits presente | Falta de revisión antes de publicar | Alta| Eliminar el directorio del servidor, mantenerlo solo local | `find .git` en el directorio raíz del servidor no devuelve nada |
+| 3 | Comentarios HTML con información privada como la estructura de directorios o servidores virtuales | Falta de revisión antes de publicar | Media | Eliminar los comentarios | `curl -s http://www.drupalia.lab \| grep "<!--"` no devuelve nada |
 
 ---
 
 ## 10. Conclusiones
 
-*¿Qué riesgo global supone la información expuesta? ¿Qué podría hacer un atacante con ella en las
-siguientes fases (enumeración, ingeniería social, explotación)? ¿Qué os ha sorprendido?*
-
-[ ]
+Un atacante con acceso a toda esta información tendría múltiples vectores de ataques con fines distintos. Uno de los hallazgos más graves es la presencia de las credenciales del servidor en un archivo '.php' rescatado mediante el repositorio de git. Gracias a esas credenciales un atacante podría manipular a su antojo el servidor, ya sea alterando la información, tirando el servicio, 'secuestrando' la información...  
+Otro hallazgo muy destacable es el de la información **personal** sobre los trabajadores en los metadatos de algunos archivos, ya que esto no solo pone en peligro a la empresa sino a los propios trabajadores a nivel individual. Podrían realizarse ataques de *spear phishing* (es decir, phishing personalizado para alguien en concreto) ya sea a motivo personal o empresarial, blackmail con información privada, o hasta ataques físicos, ya que en algunos de los metadatos aparecen incluso ubicaciones físicas, como en los de la imagen JPEG.
 
 ---
 
